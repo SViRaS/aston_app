@@ -3,9 +3,9 @@ package aston.input;
 import aston.model.Car;
 
 public interface DataInputStrategy {
-    static final int MIN_POWER = 1;
-    static final int MIN_YEAR = 1886;
-    static final int MAX_YEAR = java.time.Year.now().getValue() + 1;
+    int MIN_POWER = Car.MIN_POWER;
+    int MIN_YEAR = Car.MIN_YEAR;
+    int MAX_YEAR = Car.MAX_YEAR;
 
     Car[] read(int size);
 }
