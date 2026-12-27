@@ -1,0 +1,93 @@
+package aston.input;
+
+import java.io.InputStream;
+import java.io.PrintStream;
+import java.util.Optional;
+import java.util.Scanner;
+import aston.model.Car;
+
+public class CarConsoleReader implements DataInputStrategy {
+    private final Scanner in;
+    private final PrintStream out;
+
+    // Конструктор для основного использования
+    public CarConsoleReader() {
+        this(System.in, System.out);
+    }
+
+    // Конструктор для тестирования
+    public CarConsoleReader(InputStream in, PrintStream out) {
+        this.in = new Scanner(in);
+        this.out = out;
+    }
+
+    public Optional<Car> nextCar() {
+        Integer power = readInt("Enter power (HP)", MIN_POWER, Integer.MAX_VALUE);
+        if (power == null) return Optional.empty();
+
+        String model = readNonBlank("Enter model");
+        if (model == null) return Optional.empty();
+
+        Integer year = readInt("Enter construction year", MIN_YEAR, MAX_YEAR);
+        if (year == null) return Optional.empty();
+
+        return Optional.of(new Car.Builder()
+                .power(power)
+                .model(model)
+                .year(year)
+                .build());
+    }
+
+    // Возвращает null при вводе "exit" или если ввод заканчивается. При неправильном вводе спрашивает еще раз
+    private Integer readInt(String prompt, int min, int max) {
+        while (true) {
+            out.print(prompt + " [" + min + "-" + max + "] (or 'exit'): ");
+            if (!in.hasNextLine()) return null;
+            String line = in.nextLine().trim();
+            if (line.equalsIgnoreCase("exit")) return null;
+            try {
+                int value = Integer.parseInt(line);
+                if (value < min || value > max) {
+                    out.println("Value must be between " + min + " and " + max + ".");
+                    continue;
+                }
+                return value;
+            } catch (NumberFormatException e) {
+                out.println("Not a valid integer, try again.");
+            }
+        }
+    }
+
+    private String readNonBlank(String prompt) {
+        while (true) {
+            out.print(prompt + " (or 'exit'): ");
+            if (!in.hasNextLine()) return null;
+            String line = in.nextLine().trim();
+            if (line.equalsIgnoreCase("exit")) return null;
+            if (!line.isEmpty()) return line;
+            out.println("Model cannot be blank.");
+        }
+    }
+
+    @Override
+    public Car[] read(int size) {
+        Car[] result = new Car[size];
+        int count = 0;
+        for (int i = 0; i < size; i++) {
+            Optional<Car> car = nextCar();
+            if (car.isEmpty()) {
+                break;
+            }
+            result[count] = car.get();
+            count++;
+        }
+
+        // В случае отмены пользователем, вернуть меньший массив со всеми внесенными объектами
+        if (count < size) {
+            Car[] shorter = new Car[count];
+            System.arraycopy(result, 0, shorter, 0, count);
+            return shorter;
+        }
+        return result;
+    }
+}
