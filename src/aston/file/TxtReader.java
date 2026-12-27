@@ -41,6 +41,7 @@ public class TxtReader implements DataInputStrategy {
         return new Car.Builder()
                 .model(name)
                 .power(power)
-                .year(year);
+                .year(year)
+                .build();
     }
 }

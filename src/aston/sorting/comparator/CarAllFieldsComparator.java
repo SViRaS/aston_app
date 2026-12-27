@@ -1,4 +1,4 @@
-package aston.sorting;
+package aston.sorting.comparator;
 
 import aston.model.Car;
 import java.util.Comparator;

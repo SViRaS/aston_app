@@ -11,12 +11,10 @@ public class CarRandomReader implements DataInputStrategy {
 
     private final Random random;
 
-    // Конструктор для основного использования
     public CarRandomReader() {
         this(new Random());
     }
 
-    // Конструктор для тестирования
     public CarRandomReader(Random random) {
         this.random = random;
     }
