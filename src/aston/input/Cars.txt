@@ -1,0 +1,30 @@
+BMW X5;300;2020
+Audi A6;250;2019
+Mercedes-Benz E-Class;245;2021
+Toyota Camry;249;2022
+Volkswagen Passat;190;2018
+Skoda Octavia;150;2020
+Ford Focus;125;2017
+Hyundai Solaris;123;2019
+Kia Rio;123;2021
+Mazda 6;194;2020
+Nissan Qashqai;144;2018
+Renault Duster;143;2019
+Lada Vesta;106;2021
+Lada Granta;87;2020
+Chevrolet Cruze;141;2016
+Honda Civic;182;2019
+Subaru Forester;185;2021
+Volvo XC60;250;2022
+Lexus RX;299;2020
+Porsche Cayenne;340;2021
+Tesla Model 3;283;2022
+Tesla Model S;670;2021
+Audi Q7;340;2019
+BMW 3 Series;258;2020
+Mercedes-Benz GLC;258;2022
+Toyota Land Cruiser;309;2021
+Volkswagen Tiguan;180;2019
+Skoda Kodiaq;180;2020
+Mitsubishi Outlander;146;2018
+Chery Tiggo 7;147;2021
