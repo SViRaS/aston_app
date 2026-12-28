@@ -1,7 +1,13 @@
 package aston;
 
+import aston.menu.ConsoleMenu;
+
+import java.util.Scanner;
+
 public class Main {
     public static void main(String[] args) {
-        System.out.println("Hello Aston");
+        try (Scanner scanner = new Scanner(System.in)) {
+            new ConsoleMenu(scanner, System.out).run();
+        }
     }
 }

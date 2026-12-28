@@ -17,18 +17,22 @@ public class CarConsoleReader implements DataInputStrategy {
 
     // Конструктор для тестирования
     public CarConsoleReader(InputStream in, PrintStream out) {
-        this.in = new Scanner(in);
+        this(new Scanner(in), out);
+    }
+
+    public CarConsoleReader(Scanner in, PrintStream out) {
+        this.in = in;
         this.out = out;
     }
 
     public Optional<Car> nextCar() {
-        Integer power = readInt("Enter power (HP)", MIN_POWER, Integer.MAX_VALUE);
+        Integer power = readInt("Мощность (л. с.)", MIN_POWER, Integer.MAX_VALUE);
         if (power == null) return Optional.empty();
 
-        String model = readNonBlank("Enter model");
+        String model = readNonBlank("Модель");
         if (model == null) return Optional.empty();
 
-        Integer year = readInt("Enter construction year", MIN_YEAR, MAX_YEAR);
+        Integer year = readInt("Год выпуска", MIN_YEAR, MAX_YEAR);
         if (year == null) return Optional.empty();
 
         return Optional.of(new Car.Builder()
@@ -41,31 +45,31 @@ public class CarConsoleReader implements DataInputStrategy {
     // Возвращает null при вводе "exit" или если ввод заканчивается. При неправильном вводе спрашивает еще раз
     private Integer readInt(String prompt, int min, int max) {
         while (true) {
-            out.print(prompt + " [" + min + "-" + max + "] (or 'exit'): ");
+            out.print(prompt + " [" + min + "-" + max + "] (exit - завершить ввод): ");
             if (!in.hasNextLine()) return null;
             String line = in.nextLine().trim();
             if (line.equalsIgnoreCase("exit")) return null;
             try {
                 int value = Integer.parseInt(line);
                 if (value < min || value > max) {
-                    out.println("Value must be between " + min + " and " + max + ".");
+                    out.println("Введите число от " + min + " до " + max + ".");
                     continue;
                 }
                 return value;
             } catch (NumberFormatException e) {
-                out.println("Not a valid integer, try again.");
+                out.println("Введите целое число.");
             }
         }
     }
 
     private String readNonBlank(String prompt) {
         while (true) {
-            out.print(prompt + " (or 'exit'): ");
+            out.print(prompt + " (exit - завершить ввод): ");
             if (!in.hasNextLine()) return null;
-            String line = in.nextLine().trim();
+            String line = in.nextLine().strip();
             if (line.equalsIgnoreCase("exit")) return null;
             if (!line.isEmpty()) return line;
-            out.println("Model cannot be blank.");
+            out.println("Модель не может быть пустой.");
         }
     }
 
