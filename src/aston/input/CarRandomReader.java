@@ -3,6 +3,8 @@ package aston.input;
 import java.util.List;
 import java.util.Optional;
 import java.util.Random;
+import java.util.stream.IntStream;
+
 import aston.model.Car;
 
 public class CarRandomReader implements DataInputStrategy {
@@ -32,10 +34,12 @@ public class CarRandomReader implements DataInputStrategy {
 
     @Override
     public Car[] read(int size) {
-        Car[] result = new Car[size];
-        for (int i = 0; i < size; i++) {
-            result[i] = nextCar().orElseThrow();
+        if (size <= 0) {
+            throw new IllegalArgumentException("Количество автомобилей должно быть положительным.");
         }
-        return result;
+
+        return IntStream.range(0, size)
+                .mapToObj(i -> nextCar().orElseThrow())
+                .toArray(Car[]::new);
     }
 }
