@@ -13,14 +13,17 @@ import aston.sorting.comparator.CarAllFieldsComparator;
 import aston.sorting.comparator.CarModelComparator;
 import aston.sorting.comparator.CarPowerComparator;
 import aston.sorting.comparator.CarYearComparator;
+import aston.utils.CollectionUtils;
 
 import java.io.IOException;
 import java.io.PrintStream;
 import java.io.UncheckedIOException;
 import java.nio.file.Path;
+import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Scanner;
+import java.util.function.Function;
 
 public class ConsoleMenu {
     private static final int MAX_CARS = 10_000;
@@ -34,15 +37,18 @@ public class ConsoleMenu {
             new SortOption("по году выпуска", new CarYearComparator()),
             new SortOption("по мощности, затем модели и году выпуска", new CarAllFieldsComparator())
     );
+    private static final int COUNT_OPTION = SORT_OPTIONS.size() + 1;
 
     private final Scanner in;
     private final PrintStream out;
+    private final CarConsoleReader consoleReader;
     private final SortStrategy<Car> sorter = new BubbleSortStrategy<>();
     private final TxtWriter writer = new TxtWriter(RESULTS_PATH);
 
     public ConsoleMenu(Scanner in, PrintStream out) {
         this.in = in;
         this.out = out;
+        this.consoleReader = new CarConsoleReader(in, out);
     }
 
     public void run() {
@@ -67,9 +73,16 @@ public class ConsoleMenu {
             }
 
             printCars("Исходный массив", cars);
-            SortOption option = chooseSortOption();
-            if (option == null) return;
+            int action = chooseAction();
+            while (action == COUNT_OPTION) {
+                int field = chooseCountField();
+                if (field == 0) return;
+                countOccurrences(Arrays.asList(cars), field);
+                action = chooseAction();
+            }
+            if (action == 0) return;
 
+            SortOption option = SORT_OPTIONS.get(action - 1);
             sorter.sort(cars, option.comparator());
             printCars("После сортировки", cars);
 
@@ -84,19 +97,42 @@ public class ConsoleMenu {
         out.println("2. Случайная генерация");
         out.println("3. Чтение из файла Cars.txt");
         return switch (readChoice("Способ заполнения", 3)) {
-            case 1 -> new CarConsoleReader(in, out);
+            case 1 -> consoleReader;
             case 2 -> new CarRandomReader();
             case 3 -> new TxtReader();
             default -> null;
         };
     }
 
-    private SortOption chooseSortOption() {
+    private int chooseAction() {
         for (int i = 0; i < SORT_OPTIONS.size(); i++) {
-            out.println((i + 1) + ". " + SORT_OPTIONS.get(i).criterion());
+            out.println((i + 1) + ". Сортировка " + SORT_OPTIONS.get(i).criterion());
         }
-        int choice = readChoice("Критерий сортировки", SORT_OPTIONS.size());
-        return choice == 0 ? null : SORT_OPTIONS.get(choice - 1);
+        out.println(COUNT_OPTION + ". Подсчитать совпадения");
+        return readChoice("Выберите действие", COUNT_OPTION);
+    }
+
+    private int chooseCountField() {
+        out.println("1. Мощность");
+        out.println("2. Модель (с учётом регистра)");
+        out.println("3. Год выпуска");
+        out.println("4. Все поля автомобиля");
+        return readChoice("Что сравнивать?", 4);
+    }
+
+    private void countOccurrences(List<Car> cars, int field) {
+        switch (field) {
+            case 1 -> showCount(cars, Car::getPower, consoleReader.readPower());
+            case 2 -> showCount(cars, Car::getModel, consoleReader.readModel());
+            case 3 -> showCount(cars, Car::getYear, consoleReader.readYear());
+            case 4 -> consoleReader.nextCar().ifPresent(car -> showCount(cars, Function.identity(), car));
+        }
+    }
+
+    private <T> void showCount(List<Car> cars, Function<Car, T> field, T target) {
+        if (target == null) return;
+        long count = CollectionUtils.countOccurrences(cars, field, target);
+        out.println("Количество совпадений: " + count);
     }
 
     private void saveResults(Car[] cars, String criterion) {

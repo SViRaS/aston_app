@@ -1,9 +1,11 @@
 package aston.model;
 
 import java.time.Year;
+import java.util.Objects;
 
 public final class Car {
     public static final int MIN_POWER = 1;
+    public static final int MAX_POWER = 1000;
     public static final int MIN_YEAR = 1999;
     public static final int MAX_YEAR = Year.now().getValue() + 1;
 
@@ -27,6 +29,18 @@ public final class Car {
 
     public int getYear() {
         return year;
+    }
+
+    @Override
+    public boolean equals(Object other) {
+        if (this == other) return true;
+        if (!(other instanceof Car car)) return false;
+        return power == car.power && year == car.year && model.equals(car.model);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(model, power, year);
     }
 
     @Override
@@ -58,8 +72,8 @@ public final class Car {
             if (model == null || model.isBlank()) {
                 throw new IllegalArgumentException("Модель не может быть пустой.");
             }
-            if (power < MIN_POWER) {
-                throw new IllegalArgumentException("Мощность должна быть не меньше " + MIN_POWER + " л. с.");
+            if (power < MIN_POWER || power > MAX_POWER) {
+                throw new IllegalArgumentException("Мощность должна быть от " + MIN_POWER + " до " + MAX_POWER + " л. с.");
             }
             if (year < MIN_YEAR || year > MAX_YEAR) {
                 throw new IllegalArgumentException("Год выпуска должен быть от " + MIN_YEAR + " до " + MAX_YEAR + ".");

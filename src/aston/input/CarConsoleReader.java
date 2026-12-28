@@ -25,14 +25,26 @@ public class CarConsoleReader implements DataInputStrategy {
         this.out = out;
     }
 
+    public Integer readPower() {
+        return readInt("Мощность (л. с.)", MIN_POWER, MAX_POWER);
+    }
+
+    public String readModel() {
+        return readNonBlank("Модель");
+    }
+
+    public Integer readYear() {
+        return readInt("Год выпуска", MIN_YEAR, MAX_YEAR);
+    }
+
     public Optional<Car> nextCar() {
-        Integer power = readInt("Мощность (л. с.)", MIN_POWER, Integer.MAX_VALUE);
+        Integer power = readPower();
         if (power == null) return Optional.empty();
 
-        String model = readNonBlank("Модель");
+        String model = readModel();
         if (model == null) return Optional.empty();
 
-        Integer year = readInt("Год выпуска", MIN_YEAR, MAX_YEAR);
+        Integer year = readYear();
         if (year == null) return Optional.empty();
 
         return Optional.of(new Car.Builder()

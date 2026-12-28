@@ -7,7 +7,6 @@ import aston.model.Car;
 
 public class CarRandomReader implements DataInputStrategy {
     private static final List<String> MODELS = List.of("Civic", "Corolla", "Mustang", "Camry", "Impreza");
-    private static final int MAX_POWER = 1000;
 
     private final Random random;
 
