@@ -31,16 +31,16 @@ public class TxtReader implements DataInputStrategy {
 
         List<Car> cars = new ArrayList<>();
         try (LineNumberReader reader = new LineNumberReader(Files.newBufferedReader(path))) {
-            String line;
-            while (cars.size() < size && (line = reader.readLine()) != null) {
-                if (line.isBlank()) continue;
-                try {
-                    cars.add(parseCar(line));
-                } catch (IllegalArgumentException e) {
-                    throw new IllegalArgumentException(path.getFileName() + ", строка "
-                            + reader.getLineNumber() + ": " + e.getMessage(), e);
-                }
-            }
+            reader.lines()
+                    .filter(line -> !line.isBlank())
+                    .limit(size)
+                    .forEach(line -> {
+                        try {
+                            cars.add(parseCar(line));
+                        } catch (IllegalArgumentException e) {
+                            throw new IllegalArgumentException(path.getFileName() + ": " + e.getMessage(), e);
+                        }
+                    });
         } catch (NoSuchFileException e) {
             throw new UncheckedIOException("Файл не найден: " + path, e);
         } catch (IOException e) {

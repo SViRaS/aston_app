@@ -2,8 +2,12 @@ package aston.input;
 
 import java.io.InputStream;
 import java.io.PrintStream;
+import java.util.List;
 import java.util.Optional;
 import java.util.Scanner;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
+
 import aston.model.Car;
 
 public class CarConsoleReader implements DataInputStrategy {
@@ -75,23 +79,14 @@ public class CarConsoleReader implements DataInputStrategy {
 
     @Override
     public Car[] read(int size) {
-        Car[] result = new Car[size];
-        int count = 0;
-        for (int i = 0; i < size; i++) {
-            Optional<Car> car = nextCar();
-            if (car.isEmpty()) {
-                break;
-            }
-            result[count] = car.get();
-            count++;
+        if (size <= 0) {
+            throw new IllegalArgumentException("Количество автомобилей должно быть положительным.");
         }
 
-        // В случае отмены пользователем, вернуть меньший массив со всеми внесенными объектами
-        if (count < size) {
-            Car[] shorter = new Car[count];
-            System.arraycopy(result, 0, shorter, 0, count);
-            return shorter;
-        }
-        return result;
+        return IntStream.range(0, size)
+                .mapToObj(i -> nextCar())
+                .takeWhile(Optional::isPresent)
+                .map(Optional::get)
+                .toArray(Car[]::new);
     }
 }
