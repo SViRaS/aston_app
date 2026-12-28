@@ -22,7 +22,7 @@ public class EvenFieldSortStrategy<T> implements SortStrategy<T> {
 
         int evenCount = 0;
         for (T item : array) {
-            if (item != null && fieldExtractor.applyAsInt(item) % 2 == 0) {
+            if (isEven(item)) {
                 evenCount++;
             }
         }
@@ -34,18 +34,22 @@ public class EvenFieldSortStrategy<T> implements SortStrategy<T> {
         T[] evenItems = Arrays.copyOf(array, evenCount);
         int index = 0;
         for (T item : array) {
-            if (item != null && fieldExtractor.applyAsInt(item) % 2 == 0) {
+            if (isEven(item)) {
                 evenItems[index++] = item;
             }
         }
 
-        baseStrategy.sort(evenItems, Comparator.comparingInt(fieldExtractor));
+        baseStrategy.sort(evenItems, comparator);
 
         int evenIndex = 0;
         for (int i = 0; i < array.length; i++) {
-            if (array[i] != null && fieldExtractor.applyAsInt(array[i]) % 2 == 0) {
+            if (isEven(array[i])) {
                 array[i] = evenItems[evenIndex++];
             }
         }
+    }
+
+    private boolean isEven(T item) {
+        return item != null && fieldExtractor.applyAsInt(item) % 2 == 0;
     }
 }

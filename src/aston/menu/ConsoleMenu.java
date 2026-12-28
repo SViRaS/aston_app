@@ -8,6 +8,7 @@ import aston.input.DataInput;
 import aston.input.DataInputStrategy;
 import aston.model.Car;
 import aston.sorting.BubbleSortStrategy;
+import aston.sorting.EvenFieldSortStrategy;
 import aston.sorting.SortStrategy;
 import aston.sorting.comparator.CarAllFieldsComparator;
 import aston.sorting.comparator.CarModelComparator;
@@ -22,6 +23,7 @@ import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 import java.util.Scanner;
 import java.util.function.Function;
 
@@ -29,20 +31,24 @@ public class ConsoleMenu {
     private static final int MAX_CARS = 10_000;
     private static final Path RESULTS_PATH = Path.of("src", "aston", "file", "results.txt");
 
-    private record SortOption(String criterion, Comparator<Car> comparator) {}
+    private record SortOption(String criterion, SortStrategy<Car> strategy, Comparator<Car> comparator) {}
 
-    private static final List<SortOption> SORT_OPTIONS = List.of(
-            new SortOption("по мощности", new CarPowerComparator()),
-            new SortOption("по модели", new CarModelComparator()),
-            new SortOption("по году выпуска", new CarYearComparator()),
-            new SortOption("по мощности, затем модели и году выпуска", new CarAllFieldsComparator())
+    private static final int COUNT_OPTION = 5;
+    private static final SortStrategy<Car> BUBBLE_SORT = new BubbleSortStrategy<>();
+    private static final Map<Integer, SortOption> SORT_OPTIONS = Map.of(
+            1, new SortOption("по мощности", BUBBLE_SORT, new CarPowerComparator()),
+            2, new SortOption("по модели", BUBBLE_SORT, new CarModelComparator()),
+            3, new SortOption("по году выпуска", BUBBLE_SORT, new CarYearComparator()),
+            4, new SortOption("по мощности, затем модели и году выпуска", BUBBLE_SORT, new CarAllFieldsComparator()),
+            6, new SortOption("по чётным значениям мощности",
+                    new EvenFieldSortStrategy<>(BUBBLE_SORT, Car::getPower), new CarPowerComparator()),
+            7, new SortOption("по чётным годам выпуска",
+                    new EvenFieldSortStrategy<>(BUBBLE_SORT, Car::getYear), new CarYearComparator())
     );
-    private static final int COUNT_OPTION = SORT_OPTIONS.size() + 1;
 
     private final Scanner in;
     private final PrintStream out;
     private final CarConsoleReader consoleReader;
-    private final SortStrategy<Car> sorter = new BubbleSortStrategy<>();
     private final TxtWriter writer = new TxtWriter(RESULTS_PATH);
 
     public ConsoleMenu(Scanner in, PrintStream out) {
@@ -82,8 +88,8 @@ public class ConsoleMenu {
             }
             if (action == 0) return;
 
-            SortOption option = SORT_OPTIONS.get(action - 1);
-            sorter.sort(cars, option.comparator());
+            SortOption option = SORT_OPTIONS.get(action);
+            option.strategy().sort(cars, option.comparator());
             printCars("После сортировки", cars);
 
             int save = readChoice("Сохранить результат в файл? 1 - Да, 2 - Нет", 2);
@@ -105,11 +111,14 @@ public class ConsoleMenu {
     }
 
     private int chooseAction() {
-        for (int i = 0; i < SORT_OPTIONS.size(); i++) {
-            out.println((i + 1) + ". Сортировка " + SORT_OPTIONS.get(i).criterion());
+        int lastOption = SORT_OPTIONS.size() + 1;
+        for (int i = 1; i <= lastOption; i++) {
+            String label = i == COUNT_OPTION
+                    ? "Подсчитать совпадения"
+                    : "Сортировка " + SORT_OPTIONS.get(i).criterion();
+            out.println(i + ". " + label);
         }
-        out.println(COUNT_OPTION + ". Подсчитать совпадения");
-        return readChoice("Выберите действие", COUNT_OPTION);
+        return readChoice("Выберите действие", lastOption);
     }
 
     private int chooseCountField() {
