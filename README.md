@@ -42,11 +42,46 @@
 src/
 └── aston/
     ├── file/
+    │   ├── Cars.txt
+    │   └── TxtReader.java
     ├── input/
+    │   ├── CarConsoleReader.java
+    │   ├── CarRandomReader.java
+    │   ├── DataInput.java
     │   └── DataInputStrategy.java
     ├── model/
     │   └── Car.java
     ├── sorting/
+    │   ├── comparator/
+    │   │   ├── CarAllFieldsComparator.java
+    │   │   ├── CarModelComparator.java
+    │   │   ├── CarPowerComparator.java
+    │   │   └── CarYearComparator.java
+    │   ├── BubbleSortStrategy.java
     │   └── SortStrategy.java
     └── Main.java
+```
+
+### Назначение пакетов
+
+| Пакет | Назначение |
+| --- | --- |
+| `aston` | Точка входа в приложение — метод `Main.main()`. |
+| `aston.model` | Модель автомобиля `Car` и проверка данных при создании через `Builder`. |
+| `aston.input` | Выбор способа заполнения массива, ручной ввод, генерация и чтение из файла. |
+| `aston.sorting` | Интерфейс `SortStrategy` и алгоритм пузырьковой сортировки. |
+| `aston.sorting.comparator` | Правила сравнения автомобилей по мощности, модели, году или всем трём полям. |
+
+В каталоге `file/` лежат `Cars.txt` и `TxtReader.java`. Класс `TxtReader` пока объявлен в пакете `aston.input`.
+
+## Формат входных данных
+
+В файле [Cars.txt](src/aston/file/Cars.txt) каждый автомобиль записывается
+на отдельной строке в формате `модель;мощность;год производства`.
+Мощность измеряется в лошадиных силах и указывается числом, также как и год производства.
+
+```text
+BMW X5;300;2020
+Audi A6;250;2019
+Mercedes-Benz E-Class;245;2021
 ```
