@@ -31,7 +31,7 @@ public final class Car {
 
     @Override
     public String toString() {
-        return model + " — " + power + " л. с., " + year + " г.";
+        return model + " - " + power + " л. с., " + year + " г.";
     }
 
     public static final class Builder {
@@ -56,13 +56,13 @@ public final class Car {
 
         public Car build() {
             if (model == null || model.isBlank()) {
-                throw new IllegalArgumentException("Model cannot be blank");
+                throw new IllegalArgumentException("Модель не может быть пустой.");
             }
             if (power < MIN_POWER) {
-                throw new IllegalArgumentException("Power must be at least " + MIN_POWER);
+                throw new IllegalArgumentException("Мощность должна быть не меньше " + MIN_POWER + " л. с.");
             }
             if (year < MIN_YEAR || year > MAX_YEAR) {
-                throw new IllegalArgumentException("Year must be between " + MIN_YEAR + " and " + MAX_YEAR);
+                throw new IllegalArgumentException("Год выпуска должен быть от " + MIN_YEAR + " до " + MAX_YEAR + ".");
             }
             return new Car(this);
         }
